@@ -18,6 +18,7 @@
 	<div class="pkp_structure_footer">
 
 		{if $currentContext}
+			{assign var="jmFooterLinks" value=$activeTheme->getUnifiedLinks()}
 			<div class="jm_footer_grid">
 				<div class="jm_footer_id">
 					<p class="jm_footer_name">{$currentContext->getLocalizedName()|escape}</p>
@@ -27,9 +28,9 @@
 				</div>
 				<nav class="jm_footer_nav" aria-label="{translate|escape key="common.navigation.site"}">
 					<ul>
-						<li><a href="{url page="issue" op="current"}">{translate key="journal.currentIssue"}</a></li>
+						<li><a href="{$jmFooterLinks.issue.url|escape}"{if $jmFooterLinks.issue.external} target="_blank" rel="noopener"{/if}>{$jmFooterLinks.issue.label|escape}</a></li>
 						<li><a href="{url page="issue" op="archive"}">{translate key="navigation.archives"}</a></li>
-						<li><a href="{url page="about" op="submissions"}">{translate key="about.submissions"}</a></li>
+						<li><a href="{$jmFooterLinks.authors.url|escape}"{if $jmFooterLinks.authors.external} target="_blank" rel="noopener"{/if}>{$jmFooterLinks.authors.label|escape}</a></li>
 						<li><a href="{url page="about" op="editorialMasthead"}">{translate key="common.editorialMasthead"}</a></li>
 						<li><a href="{url page="about" op="contact"}">{translate key="about.contact"}</a></li>
 						{if $currentContext->getLocalizedData('readerInformation')}<li><a href="{url page="information" op="readers"}">{translate key="navigation.infoForReaders"}</a></li>{/if}

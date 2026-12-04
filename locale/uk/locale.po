@@ -281,3 +281,150 @@ msgstr "Світла тема (день)"
 
 msgid "plugins.themes.journalMetrics.prefs.night"
 msgstr "Темна тема (ніч)"
+
+msgid "plugins.themes.journalMetrics.option.stageDays.label"
+msgstr "Етап «{$stage}»: кількість днів"
+
+msgid "plugins.themes.journalMetrics.option.stageDays.description"
+msgstr "Максимальна тривалість етапу (ціле число від 1 до 999). Від неї залежать ширина сегмента на лінії етапів і відсоток просування позначки."
+
+msgid "plugins.themes.journalMetrics.option.stageType.label"
+msgstr "Етап «{$stage}»: які дні рахувати"
+
+msgid "plugins.themes.journalMetrics.option.stageType.working"
+msgstr "Робочі дні (пн–пт)"
+
+msgid "plugins.themes.journalMetrics.option.stageType.calendar"
+msgstr "Календарні дні"
+
+msgid "plugins.themes.journalMetrics.workflow.term.working.one"
+msgstr "до {$days} робочого дня"
+
+msgid "plugins.themes.journalMetrics.workflow.term.working.many"
+msgstr "до {$days} робочих днів"
+
+msgid "plugins.themes.journalMetrics.workflow.term.calendar.one"
+msgstr "до {$days} календарного дня"
+
+msgid "plugins.themes.journalMetrics.workflow.term.calendar.many"
+msgstr "до {$days} календарних днів"
+
+msgid "plugins.themes.journalMetrics.option.stageCounts.label"
+msgstr "Блок «Рукописи в роботі зараз»"
+
+msgid "plugins.themes.journalMetrics.option.stageCounts.option"
+msgstr "Показувати на головній під лінією етапів, скільки рукописів зараз на кожному етапі (подання, огляд, редагування, публікація), разом із підписом про оновлення даних. Решта блоку етапів від цього не залежить."
+
+msgid "plugins.themes.journalMetrics.counts.title"
+msgstr "Рукописи в роботі зараз"
+
+msgid "plugins.themes.journalMetrics.counts.submission"
+msgstr "Подання"
+
+msgid "plugins.themes.journalMetrics.counts.review"
+msgstr "Огляд"
+
+msgid "plugins.themes.journalMetrics.counts.copyediting"
+msgstr "Редагування"
+
+msgid "plugins.themes.journalMetrics.counts.production"
+msgstr "Публікація"
+
+msgid "plugins.themes.journalMetrics.counts.note"
+msgstr "Дані редакційної системи журналу, оновлюються кожні 10 хвилин. Чернетки, відхилені та вже опубліковані статті не враховано."
+
+msgid "plugins.themes.journalMetrics.option.mostReadAwards.label"
+msgstr "Нагороди найчитаніших статей"
+
+msgid "plugins.themes.journalMetrics.option.mostReadAwards.option"
+msgstr "Позначати перші три місця золотом, сріблом і бронзою."
+
+msgid "plugins.themes.journalMetrics.mostRead.place1"
+msgstr "Золото"
+
+msgid "plugins.themes.journalMetrics.mostRead.place2"
+msgstr "Срібло"
+
+msgid "plugins.themes.journalMetrics.mostRead.place3"
+msgstr "Бронза"
+
+msgid "plugins.themes.journalMetrics.mostRead.placeSr"
+msgstr "{$place} місце за переглядами"
+
+msgid "plugins.themes.journalMetrics.option.menuDelay.label"
+msgstr "Затримка закриття меню користувача"
+
+msgid "plugins.themes.journalMetrics.option.menuDelay.description"
+msgstr "Скільки часу меню «Увійти» (кабінет, профіль, вихід) лишається відкритим після того, як курсор його залишив."
+
+msgid "plugins.themes.journalMetrics.option.menuDelay.seconds"
+msgstr "{$seconds} с"
+
+msgid "plugins.themes.journalMetrics.option.heroIssueLabel.label"
+msgstr "Посилання «Поточний випуск»: текст"
+
+msgid "plugins.themes.journalMetrics.option.heroIssueLabel.description"
+msgstr "Текст посилання на кнопці головної сторінки та у футері (стандартно «Поточний випуск»). Задається окремо для кожної мови; порожнє поле – стандартний текст."
+
+msgid "plugins.themes.journalMetrics.option.heroIssueUrl.label"
+msgstr "Посилання «Поточний випуск»: адреса"
+
+msgid "plugins.themes.journalMetrics.option.heroIssueUrl.description"
+msgstr "Повна адреса (https://…) або шлях від кореня сайту (/1/uk/issue/current). Діє на головній і у футері. Задається окремо для кожної мови; порожнє поле – сторінка поточного випуску."
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsLabel.label"
+msgstr "Посилання «Інструкції для авторів»: текст"
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsLabel.description"
+msgstr "Текст посилання на кнопці головної сторінки, у смузі оголошення та у футері (стандартно «Інструкції для авторів»). Порожнє поле – стандартний текст."
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsUrl.label"
+msgstr "Посилання «Інструкції для авторів»: адреса"
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsUrl.description"
+msgstr "Повна адреса (https://…) або шлях від кореня сайту (/1/uk/about/submissions). Діє на головній, у смузі оголошення та у футері. Задається окремо для кожної мови; порожнє поле – сторінка «Подання матеріалів»."
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.label"
+msgstr "Порядок блоків на головній сторінці"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.description"
+msgstr "Блок із заголовком журналу завжди зверху. Цей параметр визначає, що йде далі. Якщо вимкнути окремі блоки, решта зберігає вибраний порядок."
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.default"
+msgstr "Етапи, найчитаніші, оголошення, статті випуску (стандартно)"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.issueFirst"
+msgstr "Статті випуску, найчитаніші, етапи, оголошення (статті зверху)"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.mostReadFirst"
+msgstr "Найчитаніші, статті випуску, етапи, оголошення"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.label"
+msgstr "Текст оголошення у смузі на головній"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.description"
+msgstr "Скільки тексту оголошення виводити у темній смузі. Саме оголошення в розділі «Оголошення» не змінюється."
+
+msgid "plugins.themes.journalMetrics.option.announcementText.full"
+msgstr "Увесь короткий опис (як написано в оголошенні)"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.short"
+msgstr "Лише початок (близько 200 символів)"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.none"
+msgstr "Без тексту – лише заголовок і кнопки"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.label"
+msgstr "Додатковий вміст на головній сторінці"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.description"
+msgstr "Текст із поля «Додатковий вміст» (Налаштування → Вебсайт → Налаштування) виводиться внизу головної сторінки. Тут можна сховати його від відвідувачів або не виводити зовсім. Сам текст у налаштуваннях не змінюється."
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.show"
+msgstr "Показувати відвідувачам (стандартно)"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.hidden"
+msgstr "Не показувати на екрані, але лишити в коді сторінки"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.off"
+msgstr "Не виводити взагалі"

@@ -128,9 +128,97 @@
 								</nav>
 							{/if}
 						{/if}
-						<div class="jm_user" id="navigationUserWrapper">
+						<div class="jm_user" id="navigationUserWrapper" data-jm-menu-delay="{$activeTheme->getUserMenuDelay()|intval}">
 							{load_menu name="user" id="navigationUser" ulClass="pkp_navigation_user" liClass="profile"}
 						</div>
+{* User menu: opens on hover, focus or tap and closes only after the pointer
+   has left it for the delay set in the theme options (no gap between the
+   button and the list, so moving down to the items keeps it open) *}
+{literal}<script>
+(function (d) {
+	var wrap = d.getElementById('navigationUserWrapper');
+	if (!wrap || !wrap.querySelectorAll || !d.addEventListener) { return; }
+	var delay = parseInt(wrap.getAttribute('data-jm-menu-delay'), 10);
+	if (isNaN(delay) || delay < 0) { delay = 1500; }
+	wrap.className += ' jm_user_js';
+	var items = wrap.querySelectorAll('.pkp_navigation_user > li');
+	var all = [];
+	function setup(li) {
+		var sub = null, toggle = null, i, c = li.children;
+		for (i = 0; i < c.length; i++) {
+			if (!sub && c[i].tagName === 'UL') { sub = c[i]; }
+			if (!toggle && c[i].tagName === 'A') { toggle = c[i]; }
+		}
+		if (!sub || !toggle) { return; }
+		var timer = null, pointer = 'mouse', hold = false;
+		var api = {
+			li: li,
+			open: function () {
+				clearTimeout(timer); timer = null;
+				for (var j = 0; j < all.length; j++) { if (all[j] !== api) { all[j].close(); } }
+				li.classList.add('jm_open');
+				toggle.setAttribute('aria-expanded', 'true');
+			},
+			close: function () {
+				clearTimeout(timer); timer = null;
+				pointer = 'mouse';
+				li.classList.remove('jm_open');
+				sub.classList.remove('show');
+				toggle.setAttribute('aria-expanded', 'false');
+			},
+			later: function () {
+				clearTimeout(timer);
+				timer = delay ? setTimeout(api.close, delay) : null;
+				if (!delay) { api.close(); }
+			},
+			isOpen: function () { return li.classList.contains('jm_open'); }
+		};
+		all.push(api);
+		toggle.setAttribute('aria-expanded', 'false');
+		li.addEventListener('pointerdown', function (e) { pointer = e.pointerType || 'mouse'; });
+		li.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { api.open(); } });
+		li.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') { api.later(); } });
+		li.addEventListener('focusin', function () { if (!hold && pointer !== 'touch') { api.open(); } });
+		li.addEventListener('focusout', function (e) {
+			// Tabbing out of the menu closes it at once; losing focus otherwise waits
+			if (e.relatedTarget && !li.contains(e.relatedTarget)) { api.close(); }
+		});
+		toggle.addEventListener('click', function (e) {
+			var href = toggle.getAttribute('href') || '';
+			var link = href !== '' && href !== '#';
+			// The parent theme's dropdown script must not toggle it a second time
+			e.stopPropagation();
+			if (e.detail === 0 || pointer === 'touch' || pointer === 'pen') {
+				// Keyboard or touch: the first press opens the list, the next one follows the link or closes it
+				if (!api.isOpen()) { e.preventDefault(); api.open(); return; }
+				if (!link) { e.preventDefault(); api.close(); }
+				return;
+			}
+			if (!link) { e.preventDefault(); api.open(); }
+		});
+		li.addEventListener('keydown', function (e) {
+			var links = sub.querySelectorAll('a'), k;
+			if (e.key === 'Escape' || e.key === 'Esc') {
+				if (api.isOpen()) { e.preventDefault(); e.stopPropagation(); api.close(); hold = true; toggle.focus(); hold = false; }
+			} else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && links.length) {
+				e.preventDefault();
+				e.stopPropagation();
+				api.open();
+				k = Array.prototype.indexOf.call(links, d.activeElement);
+				k = e.key === 'ArrowDown' ? (k + 1) % links.length : (k <= 0 ? links.length - 1 : k - 1);
+				links[k].focus();
+			}
+		});
+	}
+	for (var n = 0; n < items.length; n++) { setup(items[n]); }
+	// A tap or click elsewhere closes the open list
+	d.addEventListener('pointerdown', function (e) {
+		for (var j = 0; j < all.length; j++) {
+			if (all[j].isOpen() && !all[j].li.contains(e.target)) { all[j].close(); }
+		}
+	});
+})(document);
+</script>{/literal}
 					</div>
 				</div>
 			</div>

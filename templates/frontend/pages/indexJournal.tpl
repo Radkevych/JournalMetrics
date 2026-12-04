@@ -23,6 +23,9 @@
 	{/if}
 	{assign var="jmIssn" value=$currentJournal->getData('onlineIssn')|default:$currentJournal->getData('printIssn')}
 	{assign var="jmTagline" value=$activeTheme->getHeroTagline()}
+	{assign var="jmLinks" value=$activeTheme->getUnifiedLinks()}
+	{assign var="jmLinkIssue" value=$jmLinks.issue}
+	{assign var="jmLinkAuthors" value=$jmLinks.authors}
 
 	{* ---------- Hero: the only <h1> of the page ---------- *}
 	<section class="jm_hero" aria-labelledby="jm-hero-title">
@@ -36,13 +39,13 @@
 					{$currentJournal->getLocalizedName()|escape}
 					{if $jmTagline}<span class="jm_accent">{$jmTagline|escape}</span>{/if}
 				</h1>
-				{assign var="jmLead" value=$currentJournal->getLocalizedData('description')|strip_tags|trim}
+				{assign var="jmLead" value=$activeTheme->getPlainText($currentJournal->getLocalizedData('description'))}
 				{if $jmLead}
-					<p class="jm_lead">{$jmLead|truncate:320:"…":true}</p>
+					<p class="jm_lead">{$jmLead|truncate:320:"…":true|escape}</p>
 				{/if}
 				<p class="jm_hero_actions">
-					<a class="jm_btn jm_btn_primary" href="{url page="issue" op="current"}">{translate key="plugins.themes.journalMetrics.hero.currentIssue"}</a>
-					<a class="jm_btn jm_btn_ghost" href="{url page="about" op="submissions"}">{translate key="plugins.themes.journalMetrics.hero.forAuthors"}</a>
+					<a class="jm_btn jm_btn_primary" href="{$jmLinkIssue.url|escape}"{if $jmLinkIssue.external} target="_blank" rel="noopener"{/if}>{$jmLinkIssue.label|escape}</a>
+					<a class="jm_btn jm_btn_ghost" href="{$jmLinkAuthors.url|escape}"{if $jmLinkAuthors.external} target="_blank" rel="noopener"{/if}>{$jmLinkAuthors.label|escape}</a>
 				</p>
 			</div>
 
@@ -88,10 +91,24 @@
 		</div>
 	{/if}
 
+	{capture assign="jmBlock_description"}
+	{* Journal Description (optional, as in the default theme) *}
+	{if $activeTheme && $activeTheme->getOption('showDescriptionInJournalIndex')}
+		<section class="homepage_about jm_wrap jm_block">
+			<a id="homepageAbout"></a>
+			<h2>{translate key="about.aboutContext"}</h2>
+			{$currentContext->getLocalizedData('description')}
+		</section>
+	{/if}
+	{/capture}
+
+	{capture assign="jmBlock_workflow"}
 	{* ---------- Editorial workflow line with the stage of the latest submission ---------- *}
-	{if $activeTheme->getOption('showWorkflowStrip')}
+	{assign var="jmShowCounts" value=$activeTheme->showStageCounts()}
+	{if $activeTheme->getOption('showWorkflowStrip') || $jmShowCounts}
+		{assign var="jmShowStrip" value=$activeTheme->getOption('showWorkflowStrip')}
 		{assign var="jmStage" value=null}
-		{if $activeTheme->getOption('showWorkflowCurrent')}
+		{if $jmShowStrip && $activeTheme->getOption('showWorkflowCurrent')}
 			{assign var="jmStage" value=$activeTheme->getCurrentStage()}
 		{/if}
 		<section class="jm_band jm_workflow" aria-labelledby="jm-workflow-title">
@@ -104,14 +121,14 @@
 					<p class="jm_band_lead">{translate key="plugins.themes.journalMetrics.workflow.lead"}</p>
 				</div>
 
+				{if $jmShowStrip}
 				<ol class="jm_flow{if $jmStage} jm_flow_tracked{/if}">
-					{foreach from=['screening'=>10,'review'=>90,'revision'=>30,'copyediting'=>14,'proofreading'=>14] key=jmKey item=jmDays name=jmFlow}
+					{foreach from=$activeTheme->getWorkflowStages() key=jmKey item=jmStageDef name=jmFlow}
 						{assign var="jmIdx" value=$smarty.foreach.jmFlow.index}
-						<li style="flex-grow:{$jmDays}"{if $jmStage && $jmStage.index == $jmIdx} class="is_current" aria-current="step"{elseif $jmStage && $jmStage.index > $jmIdx} class="is_done"{/if}>
+						<li style="flex-grow:{$jmStageDef.days|intval}"{if $jmStage && $jmStage.index == $jmIdx} class="is_current" aria-current="step"{elseif $jmStage && $jmStage.index > $jmIdx} class="is_done"{/if}>
 							<span class="jm_flow_bar"{if $jmStage && $jmStage.index == $jmIdx} style="--jm-p:{$jmStage.percent|intval}"{/if}>{if $jmStage && $jmStage.index == $jmIdx}<span class="jm_flow_fill" aria-hidden="true"></span><span class="jm_flow_dot" aria-hidden="true"></span>{/if}</span>
 							<span class="jm_flow_name">{translate key="plugins.themes.journalMetrics.workflow.`$jmKey`"}</span>
-							<span class="jm_flow_term">{translate key="plugins.themes.journalMetrics.workflow.`$jmKey`.term"}</span>
-							
+							<span class="jm_flow_term">{$jmStageDef.term|escape}</span>
 						</li>
 					{/foreach}
 				</ol>
@@ -128,19 +145,31 @@
 					</p>
 				{/if}
 				<p class="jm_source">{translate key="plugins.themes.journalMetrics.workflow.note"}</p>
+				{/if}
+
+				{* Numbers of manuscripts at each stage of the editorial process right now *}
+				{if $jmShowCounts}
+					{assign var="jmCounts" value=$activeTheme->getStageCounts()}
+					<div class="jm_counts{if !$jmShowStrip} jm_counts_solo{/if}">
+						<h3 class="jm_counts_title" id="jm-counts-title">{translate key="plugins.themes.journalMetrics.counts.title"}</h3>
+						<ul class="jm_counts_list" aria-labelledby="jm-counts-title">
+							{foreach from=$jmCounts key=jmCountKey item=jmCount}
+								<li class="jm_count jm_count_{$jmCountKey|escape}">
+									<span class="jm_count_dot" aria-hidden="true"></span>
+									<span class="jm_count_label">{translate key="plugins.themes.journalMetrics.counts.`$jmCountKey`"}:</span>
+									<strong class="jm_count_value">{$jmCount|intval}</strong>
+								</li>
+							{/foreach}
+						</ul>
+						<p class="jm_source">{translate key="plugins.themes.journalMetrics.counts.note"}</p>
+					</div>
+				{/if}
 			</div>
 		</section>
 	{/if}
+	{/capture}
 
-	{* Journal Description (optional, as in the default theme) *}
-	{if $activeTheme && $activeTheme->getOption('showDescriptionInJournalIndex')}
-		<section class="homepage_about jm_wrap jm_block">
-			<a id="homepageAbout"></a>
-			<h2>{translate key="about.aboutContext"}</h2>
-			{$currentContext->getLocalizedData('description')}
-		</section>
-	{/if}
-
+	{capture assign="jmBlock_mostread"}
 	{* ---------- Most read articles of the two latest issues ---------- *}
 	{assign var="jmMostRead" value=null}
 	{if $activeTheme->getOption('showMostRead')}{assign var="jmMostRead" value=$activeTheme->getMostRead(3, 2)}{/if}
@@ -148,12 +177,22 @@
 		<section class="jm_wrap jm_block jm_mostread" aria-labelledby="jm-mostread-title">
 			<p class="jm_eyebrow jm_eyebrow_muted">{translate key="plugins.themes.journalMetrics.mostRead.eyebrow"}</p>
 			<h2 id="jm-mostread-title">{translate key="plugins.themes.journalMetrics.mostRead.title"}</h2>
-			<ol class="jm_mostread_list">
+			{assign var="jmAwards" value=$activeTheme->showMostReadAwards()}
+			<ol class="jm_mostread_list{if $jmAwards} jm_awards{/if}">
 				{foreach from=$jmMostRead item=jmItem name=jmMost}
-					<li>
-						<span class="jm_rank">{$smarty.foreach.jmMost.iteration}</span>
+					{assign var="jmPlace" value=$smarty.foreach.jmMost.iteration}
+					<li class="jm_mostread_item{if $jmAwards && $jmPlace <= 3} jm_place_{$jmPlace}{/if}">
+						{if $jmAwards && $jmPlace <= 3}
+							<span class="jm_rank jm_medal">
+								<span class="jm_medal_disc" aria-hidden="true">{$jmPlace}</span>
+								<span class="jm_screen_reader">{translate key="plugins.themes.journalMetrics.mostRead.placeSr" place=$jmPlace}: </span>
+								<span class="jm_medal_label">{translate key="plugins.themes.journalMetrics.mostRead.place`$jmPlace`"}</span>
+							</span>
+						{else}
+							<span class="jm_rank">{$jmPlace}</span>
+						{/if}
 						<h3><a href="{$jmItem.url|escape}">{$jmItem.title|escape}</a></h3>
-						{if $jmItem.authors}<p class="jm_mostread_authors">{$jmItem.authors|escape}</p>{/if}
+						<p class="jm_mostread_authors">{$jmItem.authors|escape}</p>
 						<p class="jm_mostread_numbers">
 							<span><strong>{$jmItem.views|escape}</strong> {translate key="plugins.themes.journalMetrics.list.views"}</span>
 							{if $jmItem.pdfUrl}<a href="{$jmItem.pdfUrl|escape}">{translate key="plugins.themes.journalMetrics.list.viewPdf"} ({$jmItem.pdf|escape})<span class="jm_screen_reader">: {$jmItem.title|escape}</span></a>{/if}
@@ -163,7 +202,9 @@
 			</ol>
 		</section>
 	{/if}
+	{/capture}
 
+	{capture assign="jmBlock_announcement"}
 	{* ---------- Latest announcement as a call-to-action band ---------- *}
 	{if $activeTheme->getOption('showAnnouncementBand') && $numAnnouncementsHomepage && $announcements|@count}
 		{foreach from=$announcements item=jmAnnouncement name=jmAnn}
@@ -174,10 +215,15 @@
 						<div>
 							<p class="jm_eyebrow jm_eyebrow_light">{translate key="announcement.announcements"} · {$jmAnnouncement->datePosted->format($dateFormatShort)}</p>
 							<h2 id="jm-announcement-title">{$jmAnnouncement->getLocalizedData('title')|escape}</h2>
-							<div class="jm_cta_text">{$jmAnnouncement->getLocalizedData('descriptionShort')|strip_unsafe_html}</div>
+							{assign var="jmAnnMode" value=$activeTheme->getAnnouncementTextMode()}
+							{if $jmAnnMode == 'full'}
+								<div class="jm_cta_text">{$jmAnnouncement->getLocalizedData('descriptionShort')|strip_unsafe_html}</div>
+							{elseif $jmAnnMode == 'short'}
+								<div class="jm_cta_text"><p>{$activeTheme->getPlainText($jmAnnouncement->getLocalizedData('descriptionShort'))|truncate:200:"…":true|escape}</p></div>
+							{/if}
 						</div>
 						<p class="jm_cta_actions">
-							<a class="jm_btn jm_btn_accent" href="{url page="about" op="submissions"}">{translate key="plugins.themes.journalMetrics.hero.forAuthors"}</a>
+							<a class="jm_btn jm_btn_accent" href="{$jmLinkAuthors.url|escape}"{if $jmLinkAuthors.external} target="_blank" rel="noopener"{/if}>{$jmLinkAuthors.label|escape}</a>
 							<a class="jm_btn jm_btn_light" href="{url router=PKP\core\PKPApplication::ROUTE_PAGE page="announcement" op="view" path=$jmAnnouncement->id}">{translate key="common.readMore"}</a>
 						</p>
 					</div>
@@ -185,7 +231,9 @@
 			{/if}
 		{/foreach}
 	{/if}
+	{/capture}
 
+	{capture assign="jmBlock_issue"}
 	{* ---------- Latest issue: every article with authors, DOI, views and PDF ---------- *}
 	{if $issue && $activeTheme->getOption('showIssueArticles')}
 		<section class="jm_wrap jm_block jm_issue current_issue" aria-labelledby="jm-issue-title">
@@ -241,12 +289,31 @@
 			</p>
 		</section>
 	{/if}
+	{/capture}
+
+	{* ---------- Blocks in the order chosen in the theme options ---------- *}
+	{foreach from=$activeTheme->getHomeBlockOrder() item=jmBlockKey}
+		{if $jmBlockKey == 'workflow'}{$jmBlock_workflow nofilter}
+		{elseif $jmBlockKey == 'description'}{$jmBlock_description nofilter}
+		{elseif $jmBlockKey == 'mostread'}{$jmBlock_mostread nofilter}
+		{elseif $jmBlockKey == 'announcement'}{$jmBlock_announcement nofilter}
+		{elseif $jmBlockKey == 'issue'}{$jmBlock_issue nofilter}
+		{/if}
+	{/foreach}
 
 	{* Additional Homepage Content *}
 	{if $additionalHomeContent}
-		<div class="additional_content jm_wrap jm_block">
-			{$additionalHomeContent}
-		</div>
+		{assign var="jmAddMode" value=$activeTheme->getAdditionalContentMode()}
+		{if $jmAddMode == 'show'}
+			<div class="additional_content jm_wrap jm_block">
+				{$additionalHomeContent}
+			</div>
+		{elseif $jmAddMode == 'hidden'}
+			{* Not drawn on screen, but present in the page source and read by screen readers *}
+			<div class="additional_content jm_visually_hidden">
+				{$additionalHomeContent}
+			</div>
+		{/if}
 	{/if}
 </div><!-- .page -->
 

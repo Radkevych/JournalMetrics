@@ -22,6 +22,7 @@ use APP\journal\Journal;
 use APP\submission\Collector as SubmissionCollector;
 use APP\submission\Submission;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use PKP\core\PKPApplication;
 use PKP\core\PKPSessionGuard;
 use PKP\db\DAORegistry;
@@ -44,6 +45,28 @@ class JournalMetricsThemePlugin extends ThemePlugin
 
     /** Typical term of each segment of the workflow line, in days */
     public const STAGE_DAYS = [10, 90, 30, 14, 14];
+
+    /**
+     * Segments of the workflow line: key => [default days, default type].
+     * The days and the type (working or calendar days) can be changed in the
+     * theme options.
+     */
+    public const STAGES = [
+        'screening' => [10, 'working'],
+        'review' => [90, 'calendar'],
+        'revision' => [30, 'calendar'],
+        'copyediting' => [14, 'working'],
+        'proofreading' => [14, 'working'],
+    ];
+
+    /** Seconds to keep the stage of the logged-in author's own submission in the cache */
+    public const OWN_STAGE_CACHE_TTL = 60;
+
+    /** Seconds to keep the numbers of manuscripts per stage in the cache */
+    public const COUNTS_CACHE_TTL = 600;
+
+    /** Delay before the user menu closes after the pointer leaves it, in milliseconds */
+    public const DEFAULT_MENU_DELAY = 1500;
 
     /**
      * @copydoc ThemePlugin::isActive()
@@ -75,6 +98,40 @@ class JournalMetricsThemePlugin extends ThemePlugin
             'description' => __('plugins.themes.journalMetrics.option.tagline.description'),
             'isMultilingual' => true,
             'default' => '',
+        ]);
+        $this->addOption('heroIssueLabel', 'FieldText', [
+            'label' => __('plugins.themes.journalMetrics.option.heroIssueLabel.label'),
+            'description' => __('plugins.themes.journalMetrics.option.heroIssueLabel.description'),
+            'isMultilingual' => true,
+            'default' => '',
+        ]);
+        $this->addOption('heroIssueUrl', 'FieldText', [
+            'label' => __('plugins.themes.journalMetrics.option.heroIssueUrl.label'),
+            'description' => __('plugins.themes.journalMetrics.option.heroIssueUrl.description'),
+            'isMultilingual' => true,
+            'default' => '',
+        ]);
+        $this->addOption('heroAuthorsLabel', 'FieldText', [
+            'label' => __('plugins.themes.journalMetrics.option.heroAuthorsLabel.label'),
+            'description' => __('plugins.themes.journalMetrics.option.heroAuthorsLabel.description'),
+            'isMultilingual' => true,
+            'default' => '',
+        ]);
+        $this->addOption('heroAuthorsUrl', 'FieldText', [
+            'label' => __('plugins.themes.journalMetrics.option.heroAuthorsUrl.label'),
+            'description' => __('plugins.themes.journalMetrics.option.heroAuthorsUrl.description'),
+            'isMultilingual' => true,
+            'default' => '',
+        ]);
+        $this->addOption('homeBlockOrder', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.blockOrder.label'),
+            'description' => __('plugins.themes.journalMetrics.option.blockOrder.description'),
+            'options' => [
+                ['value' => 'default', 'label' => __('plugins.themes.journalMetrics.option.blockOrder.default')],
+                ['value' => 'issue_first', 'label' => __('plugins.themes.journalMetrics.option.blockOrder.issueFirst')],
+                ['value' => 'mostread_first', 'label' => __('plugins.themes.journalMetrics.option.blockOrder.mostReadFirst')],
+            ],
+            'default' => 'default',
         ]);
         $this->addOption('showHeroStats', 'FieldOptions', [
             'label' => __('plugins.themes.journalMetrics.option.heroStats.label'),
@@ -117,9 +174,39 @@ class JournalMetricsThemePlugin extends ThemePlugin
             ],
             'default' => 'own_or_latest',
         ]);
+
+        // Terms of the workflow stages (days and working / calendar days)
+        foreach (self::STAGES as $key => [$days, $type]) {
+            $ucKey = ucfirst($key);
+            $this->addOption("stage{$ucKey}Days", 'FieldText', [
+                'label' => __('plugins.themes.journalMetrics.option.stageDays.label', ['stage' => __("plugins.themes.journalMetrics.workflow.{$key}")]),
+                'description' => __('plugins.themes.journalMetrics.option.stageDays.description'),
+                'size' => 'small',
+                'default' => (string) $days,
+            ]);
+            $this->addOption("stage{$ucKey}Type", 'FieldSelect', [
+                'label' => __('plugins.themes.journalMetrics.option.stageType.label', ['stage' => __("plugins.themes.journalMetrics.workflow.{$key}")]),
+                'options' => [
+                    ['value' => 'working', 'label' => __('plugins.themes.journalMetrics.option.stageType.working')],
+                    ['value' => 'calendar', 'label' => __('plugins.themes.journalMetrics.option.stageType.calendar')],
+                ],
+                'default' => $type,
+            ]);
+        }
+
+        $this->addOption('showStageCounts', 'FieldOptions', [
+            'label' => __('plugins.themes.journalMetrics.option.stageCounts.label'),
+            'options' => [['value' => true, 'label' => __('plugins.themes.journalMetrics.option.stageCounts.option')]],
+            'default' => true,
+        ]);
         $this->addOption('showMostRead', 'FieldOptions', [
             'label' => __('plugins.themes.journalMetrics.option.mostRead.label'),
             'options' => [['value' => true, 'label' => __('plugins.themes.journalMetrics.option.mostRead.option')]],
+            'default' => true,
+        ]);
+        $this->addOption('mostReadAwards', 'FieldOptions', [
+            'label' => __('plugins.themes.journalMetrics.option.mostReadAwards.label'),
+            'options' => [['value' => true, 'label' => __('plugins.themes.journalMetrics.option.mostReadAwards.option')]],
             'default' => true,
         ]);
         $this->addOption('showIssueArticles', 'FieldOptions', [
@@ -131,6 +218,26 @@ class JournalMetricsThemePlugin extends ThemePlugin
             'label' => __('plugins.themes.journalMetrics.option.announcement.label'),
             'options' => [['value' => true, 'label' => __('plugins.themes.journalMetrics.option.announcement.option')]],
             'default' => true,
+        ]);
+        $this->addOption('announcementText', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.announcementText.label'),
+            'description' => __('plugins.themes.journalMetrics.option.announcementText.description'),
+            'options' => [
+                ['value' => 'full', 'label' => __('plugins.themes.journalMetrics.option.announcementText.full')],
+                ['value' => 'short', 'label' => __('plugins.themes.journalMetrics.option.announcementText.short')],
+                ['value' => 'none', 'label' => __('plugins.themes.journalMetrics.option.announcementText.none')],
+            ],
+            'default' => 'full',
+        ]);
+        $this->addOption('additionalContentMode', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.additionalContent.label'),
+            'description' => __('plugins.themes.journalMetrics.option.additionalContent.description'),
+            'options' => [
+                ['value' => 'show', 'label' => __('plugins.themes.journalMetrics.option.additionalContent.show')],
+                ['value' => 'hidden', 'label' => __('plugins.themes.journalMetrics.option.additionalContent.hidden')],
+                ['value' => 'off', 'label' => __('plugins.themes.journalMetrics.option.additionalContent.off')],
+            ],
+            'default' => 'show',
         ]);
         $this->addOption('showTextSize', 'FieldOptions', [
             'label' => __('plugins.themes.journalMetrics.option.textSize.label'),
@@ -151,6 +258,15 @@ class JournalMetricsThemePlugin extends ThemePlugin
                 ['value' => 'night', 'label' => __('plugins.themes.journalMetrics.option.themeMode.night')],
             ],
             'default' => 'auto',
+        ]);
+        $this->addOption('userMenuDelay', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.menuDelay.label'),
+            'description' => __('plugins.themes.journalMetrics.option.menuDelay.description'),
+            'options' => array_map(
+                fn (int $ms) => ['value' => (string) $ms, 'label' => __('plugins.themes.journalMetrics.option.menuDelay.seconds', ['seconds' => rtrim(rtrim(number_format($ms / 1000, 1, '.', ''), '0'), '.')])],
+                [0, 500, 1000, 1500, 2000, 3000]
+            ),
+            'default' => (string) self::DEFAULT_MENU_DELAY,
         ]);
         $this->addOption('nightFrom', 'FieldText', [
             'label' => __('plugins.themes.journalMetrics.option.nightFrom.label'),
@@ -391,7 +507,13 @@ class JournalMetricsThemePlugin extends ThemePlugin
         // The author's own submission first (not cached: it depends on the user)
         $user = PKPSessionGuard::isSessionDisable() ? null : $request->getUser();
         if ($user) {
-            $own = $this->findStage((int) $contextId, [(int) $user->getId()]);
+            // Cached for one minute per user, so that repeated visits of the home
+            // page do not repeat the queries
+            $own = Cache::remember(
+                "jm_stage_{$contextId}_u" . (int) $user->getId(),
+                self::OWN_STAGE_CACHE_TTL,
+                fn (): array => $this->findStage((int) $contextId, [(int) $user->getId()]) ?? []
+            );
             if ($own) {
                 return $own + ['mine' => true];
             }
@@ -407,6 +529,108 @@ class JournalMetricsThemePlugin extends ThemePlugin
             fn (): array => $this->findStage((int) $contextId, null) ?? []
         );
         return $stage ? $stage + ['mine' => false] : null;
+    }
+
+    /**
+     * Stages of the workflow line with the terms set in the theme options.
+     *
+     * @return array<string, array{key: string, days: int, type: string, term: string}>
+     */
+    public function getWorkflowStages(): array
+    {
+        $isUk = str_starts_with((string) Locale::getLocale(), 'uk');
+        $stages = [];
+        foreach (self::STAGES as $key => [$defaultDays, $defaultType]) {
+            $ucKey = ucfirst($key);
+            $days = $this->getOption("stage{$ucKey}Days");
+            $days = (is_numeric($days) && (int) $days > 0) ? min(999, (int) $days) : $defaultDays;
+            $type = (string) $this->getOption("stage{$ucKey}Type");
+            $type = in_array($type, ['working', 'calendar'], true) ? $type : $defaultType;
+            // Ukrainian: "до 1 / 21 робочого дня", "до 2 / 10 робочих днів"
+            $one = $isUk ? ($days % 10 === 1 && $days % 100 !== 11) : $days === 1;
+            $stages[$key] = [
+                'key' => $key,
+                'days' => $days,
+                'type' => $type,
+                'term' => __("plugins.themes.journalMetrics.workflow.term.{$type}." . ($one ? 'one' : 'many'), ['days' => $days]),
+            ];
+        }
+        return $stages;
+    }
+
+    /**
+     * Numbers of manuscripts in progress at each stage of the editorial
+     * process: submission, review, copyediting, production. Unfinished drafts,
+     * declined and published submissions are not counted. Cached for 10 minutes.
+     *
+     * @return array<string, int> ['submission' => n, 'review' => n, 'copyediting' => n, 'production' => n]
+     */
+    public function getStageCounts(): array
+    {
+        $empty = ['submission' => 0, 'review' => 0, 'copyediting' => 0, 'production' => 0];
+        $contextId = (int) Application::get()->getRequest()->getContext()?->getId();
+        if (!$contextId) {
+            return $empty;
+        }
+        return Cache::remember(
+            "jm_stagecounts_{$contextId}",
+            self::COUNTS_CACHE_TTL,
+            function () use ($contextId, $empty): array {
+                try {
+                    $rows = DB::table('submissions')
+                        ->where('context_id', $contextId)
+                        ->whereIn('status', [Submission::STATUS_QUEUED, Submission::STATUS_SCHEDULED])
+                        ->where(function ($q) {
+                            $q->whereNull('submission_progress')->orWhereIn('submission_progress', ['', '0']);
+                        })
+                        ->groupBy('stage_id')
+                        ->select('stage_id', DB::raw('COUNT(*) AS n'))
+                        ->get();
+                    // OJS stage ids: 1 submission, 2 internal review, 3 external review, 4 copyediting, 5 production
+                    $map = [1 => 'submission', 2 => 'review', 3 => 'review', 4 => 'copyediting', 5 => 'production'];
+                    $counts = $empty;
+                    foreach ($rows as $row) {
+                        $key = $map[(int) $row->stage_id] ?? null;
+                        if ($key) {
+                            $counts[$key] += (int) $row->n;
+                        }
+                    }
+                    return $counts;
+                } catch (\Throwable $e) {
+                    return $empty;
+                }
+            }
+        );
+    }
+
+    /**
+     * Delay before the user menu closes, in milliseconds.
+     */
+    public function getUserMenuDelay(): int
+    {
+        $value = $this->getOption('userMenuDelay');
+        return ($value === null || $value === '' || !is_numeric($value))
+            ? self::DEFAULT_MENU_DELAY
+            : max(0, min(5000, (int) $value));
+    }
+
+    /**
+     * Whether the three most read articles get gold, silver and bronze marks.
+     */
+    public function showMostReadAwards(): bool
+    {
+        $value = $this->getOption('mostReadAwards');
+        return $value === null ? true : (bool) $value;
+    }
+
+    /**
+     * Whether the numbers of manuscripts per stage are shown on the home page
+     * (on by default, also before the theme options are saved for the first time).
+     */
+    public function showStageCounts(): bool
+    {
+        $value = $this->getOption('showStageCounts');
+        return $value === null ? true : (bool) $value;
     }
 
     /**
@@ -500,7 +724,9 @@ class JournalMetricsThemePlugin extends ThemePlugin
      */
     private function stageProgress(Submission $submission, int $index): array
     {
-        $total = self::STAGE_DAYS[$index] ?? 30;
+        $stages = array_values($this->getWorkflowStages());
+        $total = $stages[$index]['days'] ?? (self::STAGE_DAYS[$index] ?? 30);
+        $working = ($stages[$index]['type'] ?? 'calendar') === 'working';
         $start = $submission->getData('dateSubmitted');
         if ($index > 0) {
             try {
@@ -518,6 +744,9 @@ class JournalMetricsThemePlugin extends ThemePlugin
         }
         $startTime = $start ? strtotime((string) $start) : false;
         $elapsed = $startTime ? max(0, (int) floor((time() - $startTime) / 86400)) : 0;
+        if ($working && $startTime) {
+            $elapsed = $this->countWorkingDays($startTime, time());
+        }
         $percent = (int) round($elapsed / $total * 100);
         return [
             'day' => $elapsed + 1,
@@ -525,6 +754,23 @@ class JournalMetricsThemePlugin extends ThemePlugin
             'percent' => min(100, max(1, $percent)),
             'over' => $elapsed >= $total,
         ];
+    }
+
+    /**
+     * Number of full working days (Monday to Friday) between two moments.
+     */
+    private function countWorkingDays(int $from, int $to): int
+    {
+        $day = (new \DateTimeImmutable('@' . $from))->setTime(0, 0);
+        $end = (new \DateTimeImmutable('@' . $to))->setTime(0, 0);
+        $count = 0;
+        for ($i = 0; $day < $end && $i < 3660; $i++) {
+            $day = $day->modify('+1 day');
+            if ((int) $day->format('N') <= 5) {
+                $count++;
+            }
+        }
+        return $count;
     }
 
     private function resolveStage(Submission $submission): ?array
@@ -595,6 +841,124 @@ class JournalMetricsThemePlugin extends ThemePlugin
             $value = $value[$locale] ?? (reset($value) ?: '');
         }
         return trim((string) $value);
+    }
+
+    /**
+     * Order of the blocks under the home page title. The title block, the
+     * highlights, the home page image and the additional content keep their places.
+     *
+     * @return string[] keys: workflow, description, mostread, announcement, issue
+     */
+    public function getHomeBlockOrder(): array
+    {
+        $orders = [
+            'default' => ['workflow', 'description', 'mostread', 'announcement', 'issue'],
+            'issue_first' => ['issue', 'mostread', 'workflow', 'description', 'announcement'],
+            'mostread_first' => ['mostread', 'issue', 'workflow', 'description', 'announcement'],
+        ];
+        $mode = (string) $this->getOption('homeBlockOrder');
+        return $orders[$mode] ?? $orders['default'];
+    }
+
+    /**
+     * The two links used in several places (home page buttons, announcement band,
+     * footer): "Current issue" and "Instructions for authors". The text and the
+     * address come from the theme options; empty fields give the defaults.
+     *
+     * @return array{issue: array, authors: array}
+     */
+    public function getUnifiedLinks(): array
+    {
+        $request = Application::get()->getRequest();
+        return [
+            'issue' => $this->getHeroLink(
+                'heroIssue',
+                __('plugins.themes.journalMetrics.hero.currentIssue'),
+                $request->url(null, 'issue', 'current')
+            ),
+            'authors' => $this->getHeroLink(
+                'heroAuthors',
+                __('plugins.themes.journalMetrics.hero.forAuthors'),
+                $request->url(null, 'about', 'submissions')
+            ),
+        ];
+    }
+
+    /**
+     * How much of the announcement text is printed in the announcement band:
+     * 'full' (as written), 'short' (about 200 characters) or 'none' (title only).
+     */
+    public function getAnnouncementTextMode(): string
+    {
+        $mode = (string) $this->getOption('announcementText');
+        return in_array($mode, ['full', 'short', 'none'], true) ? $mode : 'full';
+    }
+
+    /**
+     * How the "Additional content" of the home page (Settings > Website > Setup)
+     * is printed: 'show' (visible), 'hidden' (kept in the page source and for
+     * screen readers, but not drawn on screen) or 'off' (not printed at all).
+     */
+    public function getAdditionalContentMode(): string
+    {
+        $mode = (string) $this->getOption('additionalContentMode');
+        return in_array($mode, ['show', 'hidden', 'off'], true) ? $mode : 'show';
+    }
+
+    /**
+     * Plain text of an HTML fragment (tags removed, entities decoded, blanks
+     * collapsed). The result is not escaped: print it with |escape.
+     */
+    public function getPlainText($html): string
+    {
+        $text = str_ireplace(['</p>', '</div>', '</li>', '<br>', '<br/>', '<br />'], ' ', (string) $html);
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /**
+     * Text and address of one of the two buttons under the home page title.
+     * A value typed in the theme options (current locale first) wins; an empty
+     * field falls back to the default text and the default address.
+     *
+     * @param string $name 'heroIssue' or 'heroAuthors'
+     *
+     * @return array{label: string, url: string, external: bool}
+     */
+    public function getHeroLink(string $name, string $defaultLabel, string $defaultUrl): array
+    {
+        $pick = function (string $option): string {
+            $value = $this->getOption($option);
+            if (is_array($value)) {
+                $locale = Locale::getLocale();
+                $value = $value[$locale] ?? '';
+            }
+            return trim((string) $value);
+        };
+
+        $label = $pick($name . 'Label');
+        $url = $pick($name . 'Url');
+
+        // Only web addresses, site-relative paths and page anchors are accepted
+        // (no "javascript:" and the like).
+        $valid = $url !== ''
+            && (preg_match('~^https?://[^\s<>"\']+$~i', $url) || preg_match('~^(?:/(?![/\\\\])|#)[^\s<>"\']*$~', $url));
+        if (!$valid) {
+            $url = '';
+        }
+
+        $external = false;
+        if ($url !== '' && preg_match('~^https?://~i', $url)) {
+            $request = Application::get()->getRequest();
+            $host = parse_url($url, PHP_URL_HOST);
+            $external = $host && strcasecmp((string) $host, (string) $request->getServerHost(null, false)) !== 0;
+        }
+
+        return [
+            'label' => $label !== '' ? $label : $defaultLabel,
+            'url' => $url !== '' ? $url : $defaultUrl,
+            'external' => $external,
+        ];
     }
 
     /**

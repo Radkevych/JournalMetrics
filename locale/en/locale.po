@@ -281,3 +281,150 @@ msgstr "Light theme (day)"
 
 msgid "plugins.themes.journalMetrics.prefs.night"
 msgstr "Dark theme (night)"
+
+msgid "plugins.themes.journalMetrics.option.stageDays.label"
+msgstr "Stage “{$stage}”: number of days"
+
+msgid "plugins.themes.journalMetrics.option.stageDays.description"
+msgstr "Maximum length of the stage (a whole number from 1 to 999). It sets the width of the segment on the workflow line and the progress percentage of the marker."
+
+msgid "plugins.themes.journalMetrics.option.stageType.label"
+msgstr "Stage “{$stage}”: which days to count"
+
+msgid "plugins.themes.journalMetrics.option.stageType.working"
+msgstr "Working days (Mon–Fri)"
+
+msgid "plugins.themes.journalMetrics.option.stageType.calendar"
+msgstr "Calendar days"
+
+msgid "plugins.themes.journalMetrics.workflow.term.working.one"
+msgstr "up to {$days} working day"
+
+msgid "plugins.themes.journalMetrics.workflow.term.working.many"
+msgstr "up to {$days} working days"
+
+msgid "plugins.themes.journalMetrics.workflow.term.calendar.one"
+msgstr "up to {$days} calendar day"
+
+msgid "plugins.themes.journalMetrics.workflow.term.calendar.many"
+msgstr "up to {$days} calendar days"
+
+msgid "plugins.themes.journalMetrics.option.stageCounts.label"
+msgstr "Block “Manuscripts in progress now”"
+
+msgid "plugins.themes.journalMetrics.option.stageCounts.option"
+msgstr "Show on the home page, under the workflow line, how many manuscripts are at each stage now (submission, review, copyediting, production), with the note about data updates. The rest of the workflow block does not depend on it."
+
+msgid "plugins.themes.journalMetrics.counts.title"
+msgstr "Manuscripts in progress now"
+
+msgid "plugins.themes.journalMetrics.counts.submission"
+msgstr "Submission"
+
+msgid "plugins.themes.journalMetrics.counts.review"
+msgstr "Review"
+
+msgid "plugins.themes.journalMetrics.counts.copyediting"
+msgstr "Copyediting"
+
+msgid "plugins.themes.journalMetrics.counts.production"
+msgstr "Production"
+
+msgid "plugins.themes.journalMetrics.counts.note"
+msgstr "Data of the journal's editorial system, updated every 10 minutes. Drafts, declined and already published articles are not counted."
+
+msgid "plugins.themes.journalMetrics.option.mostReadAwards.label"
+msgstr "Awards for the most read articles"
+
+msgid "plugins.themes.journalMetrics.option.mostReadAwards.option"
+msgstr "Mark the first three places with gold, silver and bronze."
+
+msgid "plugins.themes.journalMetrics.mostRead.place1"
+msgstr "Gold"
+
+msgid "plugins.themes.journalMetrics.mostRead.place2"
+msgstr "Silver"
+
+msgid "plugins.themes.journalMetrics.mostRead.place3"
+msgstr "Bronze"
+
+msgid "plugins.themes.journalMetrics.mostRead.placeSr"
+msgstr "Place {$place} by views"
+
+msgid "plugins.themes.journalMetrics.option.menuDelay.label"
+msgstr "User menu closing delay"
+
+msgid "plugins.themes.journalMetrics.option.menuDelay.description"
+msgstr "How long the Login menu (dashboard, profile, logout) stays open after the pointer has left it."
+
+msgid "plugins.themes.journalMetrics.option.menuDelay.seconds"
+msgstr "{$seconds} s"
+
+msgid "plugins.themes.journalMetrics.option.heroIssueLabel.label"
+msgstr "\"Current issue\" link: text"
+
+msgid "plugins.themes.journalMetrics.option.heroIssueLabel.description"
+msgstr "Text of the link on the home page button and in the footer (default: \"Current issue\"). Set separately for each language; an empty field keeps the standard text."
+
+msgid "plugins.themes.journalMetrics.option.heroIssueUrl.label"
+msgstr "\"Current issue\" link: address"
+
+msgid "plugins.themes.journalMetrics.option.heroIssueUrl.description"
+msgstr "Full address (https://…) or a path from the site root (/1/en/issue/current). Used on the home page and in the footer. Set separately for each language; an empty field opens the current issue."
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsLabel.label"
+msgstr "\"Instructions for authors\" link: text"
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsLabel.description"
+msgstr "Text of the link on the home page button, in the announcement band and in the footer (default: \"Instructions for authors\"). An empty field keeps the standard text."
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsUrl.label"
+msgstr "\"Instructions for authors\" link: address"
+
+msgid "plugins.themes.journalMetrics.option.heroAuthorsUrl.description"
+msgstr "Full address (https://…) or a path from the site root (/1/en/about/submissions). Used on the home page, in the announcement band and in the footer. Set separately for each language; an empty field opens the submissions page."
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.label"
+msgstr "Order of the blocks on the home page"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.description"
+msgstr "The block with the journal title always stays on top. This option sets what follows. If you switch some blocks off, the rest keeps the chosen order."
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.default"
+msgstr "Workflow, most read, announcement, latest issue (default)"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.issueFirst"
+msgstr "Latest issue, most read, workflow, announcement (articles first)"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.mostReadFirst"
+msgstr "Most read, latest issue, workflow, announcement"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.label"
+msgstr "Announcement text in the home page band"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.description"
+msgstr "How much of the announcement text is printed in the dark band. The announcement itself is not changed."
+
+msgid "plugins.themes.journalMetrics.option.announcementText.full"
+msgstr "The whole short description (as written in the announcement)"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.short"
+msgstr "Only the beginning (about 200 characters)"
+
+msgid "plugins.themes.journalMetrics.option.announcementText.none"
+msgstr "No text – only the title and the buttons"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.label"
+msgstr "Additional content on the home page"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.description"
+msgstr "The text of the \"Additional content\" field (Settings > Website > Setup) is printed at the bottom of the home page. Here you can hide it from visitors or not print it at all. The text in the settings is not changed."
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.show"
+msgstr "Show to visitors (default)"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.hidden"
+msgstr "Do not show on screen, but keep in the page source"
+
+msgid "plugins.themes.journalMetrics.option.additionalContent.off"
+msgstr "Do not print at all"

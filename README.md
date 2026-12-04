@@ -50,6 +50,9 @@ A child theme of the OJS default theme that turns a journal website into a clear
 |---|---|
 | Accent colour | Main accent of the interface |
 | Hero tagline | Short line under the journal title on the home page |
+| “Current issue” link: text and address | Button on the home page and link in the footer; set per language, empty = default |
+| “Instructions for authors” link: text and address | Button on the home page, in the announcement band and in the footer; set per language, empty = default |
+| Order of the blocks on the home page | Default, latest issue first, or most read first |
 | Show usage figures | Cards with views, PDF downloads, articles, pages |
 | Show workflow line | The "From submission to publication" band |
 | Show current stage | Round marker with the percentage of the stage term |
@@ -57,6 +60,8 @@ A child theme of the OJS default theme that turns a journal website into a clear
 | Most read articles | Three most read articles of the two latest issues |
 | Issue article list | Full list of articles of the latest issue |
 | Announcement band | Latest announcement as a dark band |
+| Announcement text in the band | Whole text, only the beginning, or no text |
+| Additional content on the home page | Show, hide from the screen (kept in the source), or do not print |
 | Text size | Text size buttons in the top bar |
 | Day and night | Light/dark theme buttons in the top bar |
 | Default theme mode | Automatic (by time of day), always light or always dark |
@@ -77,6 +82,13 @@ A child theme of the OJS default theme that turns a journal website into a clear
 - Styling of third-party blocks (citation formats, sharing buttons) is generic because their markup comes from other plugins.
 
 ## Changelog
+- **v2.6.3** — hardening and speed: the text under the home page title and the short announcement text are escaped after the tags are removed; link options no longer accept protocol-relative addresses (`//host`); the stage of a logged-in author is cached for one minute.
+- **v2.6.2** — new theme option “Additional content on the home page” (show, hide from the screen but keep in the page source, or do not print).
+- **v2.6.1** — new theme option “Announcement text in the home page band” (whole text, beginning only, or title and buttons only).
+- **v2.6** — new theme option “Order of the blocks on the home page” (latest issue first, most read first, or the default order), so the articles can be placed right under the journal title; the “Current issue” and “Instructions for authors” links (text and address, set per language) now work the same on the home page buttons, in the announcement band and in the footer.
+- **v2.5.2** — home page buttons “Current issue” and “Instructions for authors”: text and address are editable per language in the theme options (empty field = default).
+- **v2.5.1** — tighter spacing around the workflow band; clearer option name for the “Manuscripts in progress now” block.
+- **v2.5** — the Login menu stays open while the pointer moves to its items and closes only after a delay (theme option, 1.5 s by default), also works with the keyboard and on touch screens; numbers of manuscripts at each stage (submission, review, copyediting, production) under the workflow line; the days of every stage and working / calendar days are theme options; the three most read articles are aligned line by line and marked gold, silver and bronze. Every new block can be switched off in the theme options.
 - **v2.4** — display settings in the top bar: text size and light / dark / automatic theme; the stage marker is tied to the visitor (own submission for an author, the journal's latest manuscript for others) with a compact status line; dark-theme fixes for pages of the parent theme and for sites with their own stylesheet; new theme options for blocks and for the stage marker.
 - **v2.3** — stage progress marker (percentage of the typical term), globe in the language switcher, archive layout in two columns, "Developed by" credit in the footer.
 - **v2.1–v2.2** — wide fluid layout, one-line menu with a burger on small screens, cite/share card moved to the side column of the article page, language switch through the OJS core in one click.
@@ -138,6 +150,9 @@ GNU GPL v3, the same as OJS.
 |---|---|
 | Акцентний колір | Основний акцент інтерфейсу |
 | Слоган | Короткий рядок під назвою журналу на головній |
+| Посилання «Поточний випуск»: текст і адреса | Кнопка на головній і посилання у футері; окремо для кожної мови, порожнє поле = стандартне |
+| Посилання «Інструкції для авторів»: текст і адреса | Кнопка на головній, у смузі оголошення та у футері; окремо для кожної мови, порожнє поле = стандартне |
+| Порядок блоків на головній сторінці | Стандартний, статті випуску вгорі або найчитаніші вгорі |
 | Показники використання | Картки переглядів, PDF, статей, сторінок |
 | Лінія редакційного процесу | Смуга «Від подання до публікації» |
 | Позначка поточного етапу | Круглий маркер із відсотком строку етапу |
@@ -145,6 +160,8 @@ GNU GPL v3, the same as OJS.
 | Найчитаніші статті | Три найчитаніші статті двох останніх випусків |
 | Список статей випуску | Повний список статей останнього випуску |
 | Смуга оголошення | Останнє оголошення темною смугою |
+| Текст оголошення у смузі | Увесь текст, лише початок або без тексту |
+| Додатковий вміст на головній | Показувати, сховати з екрана (лишається в коді) або не виводити |
 | Розмір тексту | Кнопки розміру тексту у верхній смузі |
 | День і ніч | Кнопки світлої та темної теми у верхній смузі |
 | Режим теми за замовчуванням | Автоматично (за часом доби), завжди світла або завжди темна |
@@ -165,6 +182,13 @@ GNU GPL v3, the same as OJS.
 - Стилі сторонніх блоків (формати цитування, кнопки поширення) загальні, бо їхню розмітку формують інші плагіни.
 
 ## Історія змін
+- **v2.6.3** — зміцнення й швидкодія: текст під заголовком головної та короткий текст оголошення екрануються після видалення тегів; параметри посилань більше не приймають адреси виду `//host`; етап залогіненого автора кешується на одну хвилину.
+- **v2.6.2** — новий параметр теми «Додатковий вміст на головній сторінці» (показувати, сховати з екрана, лишивши в коді сторінки, або не виводити).
+- **v2.6.1** — новий параметр теми «Текст оголошення у смузі на головній» (увесь текст, лише початок або лише заголовок і кнопки).
+- **v2.6** — новий параметр теми «Порядок блоків на головній сторінці» (статті випуску вгорі, найчитаніші вгорі або стандартний порядок), щоб статті можна було поставити одразу під заголовком журналу; посилання «Поточний випуск» та «Інструкції для авторів» (текст і адреса окремо для кожної мови) тепер однакові на кнопках головної, у смузі оголошення та у футері.
+- **v2.5.2** — кнопки головної «Поточний випуск» та «Інструкції для авторів»: текст і адресу можна змінити окремо для кожної мови в параметрах теми (порожнє поле – стандартне значення).
+- **v2.5.1** — менші відступи навколо блоку етапів; зрозуміліша назва параметра блоку «Рукописи в роботі зараз».
+- **v2.5** — меню «Увійти» не закривається, поки курсор іде до пунктів, і зникає лише із затримкою після виходу (параметр теми, типово 1,5 с), працює з клавіатури й на сенсорних екранах; кількість рукописів на кожному етапі (подання, огляд, редагування, публікація) під лінією етапів; дні кожного етапу та робочі / календарні дні задаються в параметрах теми; три найчитаніші статті вирівняно по рядках і позначено золотом, сріблом і бронзою. Кожен новий блок можна вимкнути в параметрах теми.
 - **v2.4** — параметри відображення у верхній смузі: розмір тексту та світла / темна / автоматична тема; позначка етапу прив'язана до відвідувача (автору — його стаття, іншим — остання рукопис журналу), компактний рядок стану; виправлення темної теми для сторінок батьківської теми та сайтів зі власною таблицею стилів; нові параметри теми для блоків і позначки етапу.
 - **v2.3** — позначка просування етапу (відсоток типового строку), глобус у перемикачі мови, архів у дві колонки, підпис «Розроблено» у футері.
 - **v2.1–v2.2** — широкий адаптивний каркас, меню в один рядок і бургер на малих екранах, блок цитування й поширення в бічній колонці статті, перемикання мови через ядро OJS одним кліком.
