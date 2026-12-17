@@ -92,7 +92,7 @@
 			{* Top bar: ISSN, language switch, user menu *}
 			<div class="jm_topbar">
 				<div class="jm_topbar_inner">
-					{assign var="jmIssn" value=$currentContext->getData('onlineIssn')|default:$currentContext->getData('printIssn')}
+					{assign var="jmIssn" value=""}{if $currentContext}{assign var="jmIssn" value=$currentContext->getData('onlineIssn')|default:$currentContext->getData('printIssn')}{/if}
 					<span class="jm_topbar_issn">{if $currentContext && $jmIssn}ISSN {$jmIssn|escape}{/if}</span>
 					<div class="jm_topbar_right">
 						{if $jmPrefs.textSize || $jmPrefs.themeSwitch}
