@@ -388,7 +388,7 @@ msgid "plugins.themes.journalMetrics.option.blockOrder.label"
 msgstr "Порядок блоків на головній сторінці"
 
 msgid "plugins.themes.journalMetrics.option.blockOrder.description"
-msgstr "Блок із заголовком журналу завжди зверху. Цей параметр визначає, що йде далі. Якщо вимкнути окремі блоки, решта зберігає вибраний порядок."
+msgstr "Блок із заголовком журналу завжди зверху. Цей параметр визначає, що йде далі: готовий порядок або власний, де на кожну з шести позицій ви вибираєте потрібний блок. Додатковий вміст тепер теж є блоком порядку."
 
 msgid "plugins.themes.journalMetrics.option.blockOrder.default"
 msgstr "Етапи, найчитаніші, оголошення, статті випуску (стандартно)"
@@ -428,3 +428,33 @@ msgstr "Не показувати на екрані, але лишити в ко
 
 msgid "plugins.themes.journalMetrics.option.additionalContent.off"
 msgstr "Не виводити взагалі"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.custom"
+msgstr "Власний порядок: блоки вибираю нижче, по позиціях 1–6"
+
+msgid "plugins.themes.journalMetrics.option.slot.label"
+msgstr "Власний порядок, позиція {$number}"
+
+msgid "plugins.themes.journalMetrics.option.slot.description"
+msgstr "Який блок буде на цій позиції під заголовком журналу. Діє, лише якщо вище вибрано «Власний порядок». Блок, не вибраний ні на одній позиції, не виводиться, а один і той самий блок двічі не виводиться."
+
+msgid "plugins.themes.journalMetrics.option.slot.none"
+msgstr "— нічого (позиція порожня) —"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.workflow"
+msgstr "Лінія «Від подання до публікації»"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.description"
+msgstr "Опис журналу (якщо він увімкнений у параметрах теми)"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.mostread"
+msgstr "Найчитаніші статті"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.announcement"
+msgstr "Смуга оголошення"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.issue"
+msgstr "Статті останнього випуску"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.additional"
+msgstr "Додатковий вміст"

@@ -130,8 +130,45 @@ class JournalMetricsThemePlugin extends ThemePlugin
                 ['value' => 'default', 'label' => __('plugins.themes.journalMetrics.option.blockOrder.default')],
                 ['value' => 'issue_first', 'label' => __('plugins.themes.journalMetrics.option.blockOrder.issueFirst')],
                 ['value' => 'mostread_first', 'label' => __('plugins.themes.journalMetrics.option.blockOrder.mostReadFirst')],
+                ['value' => 'custom', 'label' => __('plugins.themes.journalMetrics.option.blockOrder.custom')],
             ],
             'default' => 'default',
+        ]);
+        $this->addOption('homeSlot1', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.slot.label', ['number' => 1]),
+            'description' => __('plugins.themes.journalMetrics.option.slot.description'),
+            'options' => $this->getHomeBlockChoices(),
+            'default' => 'workflow',
+        ]);
+        $this->addOption('homeSlot2', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.slot.label', ['number' => 2]),
+            'description' => __('plugins.themes.journalMetrics.option.slot.description'),
+            'options' => $this->getHomeBlockChoices(),
+            'default' => 'description',
+        ]);
+        $this->addOption('homeSlot3', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.slot.label', ['number' => 3]),
+            'description' => __('plugins.themes.journalMetrics.option.slot.description'),
+            'options' => $this->getHomeBlockChoices(),
+            'default' => 'mostread',
+        ]);
+        $this->addOption('homeSlot4', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.slot.label', ['number' => 4]),
+            'description' => __('plugins.themes.journalMetrics.option.slot.description'),
+            'options' => $this->getHomeBlockChoices(),
+            'default' => 'announcement',
+        ]);
+        $this->addOption('homeSlot5', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.slot.label', ['number' => 5]),
+            'description' => __('plugins.themes.journalMetrics.option.slot.description'),
+            'options' => $this->getHomeBlockChoices(),
+            'default' => 'issue',
+        ]);
+        $this->addOption('homeSlot6', 'FieldSelect', [
+            'label' => __('plugins.themes.journalMetrics.option.slot.label', ['number' => 6]),
+            'description' => __('plugins.themes.journalMetrics.option.slot.description'),
+            'options' => $this->getHomeBlockChoices(),
+            'default' => 'additional',
         ]);
         $this->addOption('showHeroStats', 'FieldOptions', [
             'label' => __('plugins.themes.journalMetrics.option.heroStats.label'),
@@ -843,21 +880,53 @@ class JournalMetricsThemePlugin extends ThemePlugin
         return trim((string) $value);
     }
 
+    /** Blocks that can be placed on the home page, in the order of the default layout */
+    public const HOME_BLOCKS = ['workflow', 'description', 'mostread', 'announcement', 'issue', 'additional'];
+
+    /**
+     * Choices for one position of the "own order" (the six position options).
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    protected function getHomeBlockChoices(): array
+    {
+        $choices = [['value' => 'none', 'label' => __('plugins.themes.journalMetrics.option.slot.none')]];
+        foreach (self::HOME_BLOCKS as $block) {
+            $choices[] = ['value' => $block, 'label' => __('plugins.themes.journalMetrics.option.slotBlock.' . $block)];
+        }
+        return $choices;
+    }
+
     /**
      * Order of the blocks under the home page title. The title block, the
-     * highlights, the home page image and the additional content keep their places.
+     * highlights and the home page image keep their places.
      *
-     * @return string[] keys: workflow, description, mostread, announcement, issue
+     * With a ready-made order all blocks are printed. With "custom" only the blocks
+     * chosen in the six positions are printed, each one once and in that order;
+     * an empty position is skipped and a block that is not chosen is not printed.
+     *
+     * @return string[] keys: workflow, description, mostread, announcement, issue, additional
      */
     public function getHomeBlockOrder(): array
     {
         $orders = [
-            'default' => ['workflow', 'description', 'mostread', 'announcement', 'issue'],
-            'issue_first' => ['issue', 'mostread', 'workflow', 'description', 'announcement'],
-            'mostread_first' => ['mostread', 'issue', 'workflow', 'description', 'announcement'],
+            'default' => ['workflow', 'description', 'mostread', 'announcement', 'issue', 'additional'],
+            'issue_first' => ['issue', 'mostread', 'workflow', 'description', 'announcement', 'additional'],
+            'mostread_first' => ['mostread', 'issue', 'workflow', 'description', 'announcement', 'additional'],
         ];
         $mode = (string) $this->getOption('homeBlockOrder');
-        return $orders[$mode] ?? $orders['default'];
+        if ($mode !== 'custom') {
+            return $orders[$mode] ?? $orders['default'];
+        }
+
+        $order = [];
+        for ($i = 1; $i <= count(self::HOME_BLOCKS); $i++) {
+            $block = (string) $this->getOption('homeSlot' . $i);
+            if (in_array($block, self::HOME_BLOCKS, true) && !in_array($block, $order, true)) {
+                $order[] = $block;
+            }
+        }
+        return $order;
     }
 
     /**

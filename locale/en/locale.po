@@ -388,7 +388,7 @@ msgid "plugins.themes.journalMetrics.option.blockOrder.label"
 msgstr "Order of the blocks on the home page"
 
 msgid "plugins.themes.journalMetrics.option.blockOrder.description"
-msgstr "The block with the journal title always stays on top. This option sets what follows. If you switch some blocks off, the rest keeps the chosen order."
+msgstr "The block with the journal title always stays on top. This option sets what follows: a ready-made order or your own, where you choose the block for each of six positions. The additional content is now a block of the order too."
 
 msgid "plugins.themes.journalMetrics.option.blockOrder.default"
 msgstr "Workflow, most read, announcement, latest issue (default)"
@@ -428,3 +428,33 @@ msgstr "Do not show on screen, but keep in the page source"
 
 msgid "plugins.themes.journalMetrics.option.additionalContent.off"
 msgstr "Do not print at all"
+
+msgid "plugins.themes.journalMetrics.option.blockOrder.custom"
+msgstr "Own order: I choose the blocks below, position by position 1–6"
+
+msgid "plugins.themes.journalMetrics.option.slot.label"
+msgstr "Own order, position {$number}"
+
+msgid "plugins.themes.journalMetrics.option.slot.description"
+msgstr "Which block goes to this position under the journal title. Used only if \"Own order\" is chosen above. A block that is not chosen in any position is not printed, and the same block is never printed twice."
+
+msgid "plugins.themes.journalMetrics.option.slot.none"
+msgstr "— nothing (empty position) —"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.workflow"
+msgstr "The line \"From submission to publication\""
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.description"
+msgstr "Journal description (if it is switched on in the theme options)"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.mostread"
+msgstr "Most read articles"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.announcement"
+msgstr "Announcement band"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.issue"
+msgstr "Articles of the latest issue"
+
+msgid "plugins.themes.journalMetrics.option.slotBlock.additional"
+msgstr "Additional content"

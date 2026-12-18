@@ -291,16 +291,7 @@
 	{/if}
 	{/capture}
 
-	{* ---------- Blocks in the order chosen in the theme options ---------- *}
-	{foreach from=$activeTheme->getHomeBlockOrder() item=jmBlockKey}
-		{if $jmBlockKey == 'workflow'}{$jmBlock_workflow nofilter}
-		{elseif $jmBlockKey == 'description'}{$jmBlock_description nofilter}
-		{elseif $jmBlockKey == 'mostread'}{$jmBlock_mostread nofilter}
-		{elseif $jmBlockKey == 'announcement'}{$jmBlock_announcement nofilter}
-		{elseif $jmBlockKey == 'issue'}{$jmBlock_issue nofilter}
-		{/if}
-	{/foreach}
-
+	{capture assign="jmBlock_additional"}
 	{* Additional Homepage Content *}
 	{if $additionalHomeContent}
 		{assign var="jmAddMode" value=$activeTheme->getAdditionalContentMode()}
@@ -315,6 +306,19 @@
 			</div>
 		{/if}
 	{/if}
+	{/capture}
+
+	{* ---------- Blocks in the order chosen in the theme options ---------- *}
+	{foreach from=$activeTheme->getHomeBlockOrder() item=jmBlockKey}
+		{if $jmBlockKey == 'workflow'}{$jmBlock_workflow nofilter}
+		{elseif $jmBlockKey == 'description'}{$jmBlock_description nofilter}
+		{elseif $jmBlockKey == 'mostread'}{$jmBlock_mostread nofilter}
+		{elseif $jmBlockKey == 'announcement'}{$jmBlock_announcement nofilter}
+		{elseif $jmBlockKey == 'issue'}{$jmBlock_issue nofilter}
+		{elseif $jmBlockKey == 'additional'}{$jmBlock_additional nofilter}
+		{/if}
+	{/foreach}
+
 </div><!-- .page -->
 
 {include file="frontend/components/footer.tpl"}
